@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My To Do List</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; display: flex; flex-direction: column; align-items: center;}
+        .todo-item {border-bottom: 1px solid #ccc; padding: 10px 0; width: 100%; max-width: 400px;}
+        .completed {color: green; text-decoration: line-through;}
+        .btn{color:black; height: 30px; width: 70px; border-radius: 10px; background-color: red; margin-top: 20px; cursor: pointer; border: none;}
+        .btn2{margin-right: 0; color:black; height: 30px; width: 70px; border-radius: 10px; background-color: rgb(24, 224, 98); margin-top: 20px; cursor: pointer; border: none;}
+        .btn3{margin-right: 0; color:black; height: 30px; width: 70px; border-radius: 10px; background-color: yellow; margin-top: 20px; cursor: pointer; border: none;}
+        .add{display: flex; gap: 6px;}
+        #editModal {display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content {background-color: white; margin: 15% auto; padding: 20px; border-radius: 15px; width: 300px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.2);}
+        .modal-input {width: 90%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc;}
+    </style>
+</head>
+
+<body>
+    <h1>My To Do List For PKLI 2026</h1>
+
+    <!-- Form untuk TAMBAH -->
+    <form action="/add-todo" method="POST" style="margin-bottom: 20px;">
+        <input type="text" name="taskName" placeholder="Ketik tugas baru..." required>
+        <button type="submit" class="btn2">Tambah</button>
+    </form>
+
+    <div id="todo-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <% todos.forEach(t => { %>
+            <div class="todo-item">
+                <italic class="<%= t.completed ? 'completed' : '' %>">
+                    <%= t.task %>
+                </italic>
+                (ID: <%= t.id %>)
+                
+                <div class="add">
+                    <form action="/delete-todo/<%= t.id %>" method="POST" style="margin: 0;">
+                        <button type="submit" class="btn">Hapus</button>
+                    </form>
+                    
+                    <!-- Tombol EDIT yang berguna untuk(Memanggil Pop-up) -->
+                    <button type="button" class="btn3" onclick="openModal('<%= t.id %>', '<%= t.task %>')">edit</button>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+
+    <!-- STRUKTUR POP-UP untuk edit -->
+    <div id="editModal">
+        <div class="modal-content">
+            <h3>Edit Tugas</h3>
+            <form id="editForm" method="POST">
+                <input type="text" id="editInput" name="newTaskName" class="modal-input" required>
+                <div class="add" style="justify-content: center;">
+                    <button type="submit" class="btn2">Simpan</button>
+                    <button type="button" class="btn" onclick="closeModal()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT UNTUK MODAL -->
+    <script>
+        function openModal(id, task) {
+            // Isi input modal dengan nama tugas yang sekarang
+            document.getElementById('editInput').value = task;
+            // Ubah alamat form agar mengarah ke ID yang benar
+            document.getElementById('editForm').action = '/update-todo/' + id;
+            // Tampilkan pop-up
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            // Sembunyikan pop-up
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Menutup modal jika user klik di luar kotak putih
+        window.onclick = function(event) {
+            let modal = document.getElementById('editModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+
+</html>
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My To Do List</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; justify-content: center; align-items: center;}
+        .todo-item {border-bottom: 1px solid #ccc; padding: 10px 0;}
+        .completed {color: green; text-decoration: line-through;}
+        .btn{color:black; height: 30px; width: 70px; border-radius: 10px; background-color: red; margin-top: 20px; cursor: pointer;}
+        .btn2{margin-right: 0; color:black; height: 30px; width: 70px; border-radius: 10px; background-color: rgb(24, 224, 98); margin-top: 20px; cursor: pointer;}
+        .btn3{margin-right: 0; color:black; height: 30px; width: 70px; border-radius: 10px; background-color: yellow; margin-top: 20px; cursor: pointer;}
+        .add{display: flex; gap: 6px;}
+    </style>
+</head>
+<body>
+<form action="/add-todo" method="POST" style="margin-bottom: 20px;">
+    <input type="text" name="taskName" placeholder="Ketik tugas baru..." required>
+    <button type="submit" class="btn2">Tambah</button>
+</form>
+
+<div id="todo-container">
+    <% todos.forEach(t => { %>
+        <div class="todo-item">
+            <st class="<%= t.completed ? 'completed' : '' %>">
+                <%= t.task %>
+            </st>
+            (ID: <%= t.id %>)
+            
+            <form action="/delete-todo/<%= t.id %>" method="POST" class="add">
+                <button type="submit" class="btn">Hapus</button>
+                <button type="submit" class="btn3">edit</button>
+            </form>
+        </div>
+    <% }); %>
+</div>
+
+</body>
+</html> -->
